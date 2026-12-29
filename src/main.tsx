@@ -1,0 +1,49 @@
+import { StrictMode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { fecha, type Guardado } from './comun.tsx'
+import { Equipo } from './equipo.tsx'
+import { D, cargar, nuevo, type Datos, type Mon } from './motor.ts'
+import { Entrenar, Partida } from './partida.tsx'
+import { Torneos } from './torneos.tsx'
+import './estilo.css'
+
+const CLAVE = 'equipos-champions', EJEMPLO = ['garchomp', 'charizardmegay', 'incineroar', 'rillaboom', 'sneasler', 'whimsicott']
+let aviso = ''
+
+/** Lee lo guardado; si algo ya no está permitido o está dañado, deja una copia intacta antes de quitarlo */
+function leer(): Guardado {
+  const vacio: Guardado = { equipos: [{ nombre: 'Equipo de ejemplo', p: EJEMPLO.filter(id => D.pokes[id]).reduce<Mon[]>((a, id) => [...a, nuevo(id, a)], []) }], act: 0, partidas: [], racha: 0, mejor: 0, tipos: {} }
+  const txt = localStorage.getItem(CLAVE)
+  if (!txt) return vacio
+  try {
+    const g: Guardado = { ...vacio, ...JSON.parse(txt) }
+    let quitados = 0
+    const equipos = g.equipos.map(e => ({ ...e, p: e.p.filter(m => D.pokes[m.id] || !++quitados).map(m => ({ ...m, it: D.objs[m.it] ? m.it : '', mv: m.mv.filter(x => D.movs[x]) })) }))
+    if (quitados) { localStorage.setItem(CLAVE + '-copia', txt); aviso = `La normativa ${D.reg} ya no permite ${quitados === 1 ? 'un Pokémon' : `${quitados} Pokémon`} de tus equipos, así que ya no aparecen.` }
+    return { ...g, equipos, act: Math.min(g.act, equipos.length - 1) }
+  } catch {
+    localStorage.setItem(CLAVE + '-copia', txt)
+    aviso = 'No he podido leer tus equipos guardados. Empiezas con el de ejemplo y he dejado una copia en este navegador.'
+    return vacio
+  }
+}
+
+const APARTADOS = [['equipo', 'Equipo'], ['partida', 'Partida'], ['entrenar', 'Entrenar'], ['torneos', 'Torneos']] as const
+function App() {
+  const [g, setG] = useState(leer), [ap, setAp] = useState<string>('equipo'), [fallo, setFallo] = useState(false)
+  useEffect(() => { try { localStorage.setItem(CLAVE, JSON.stringify(g)); setFallo(false) } catch { setFallo(true) } }, [g])
+  const dias = Math.floor((Date.now() - +new Date(D.fecha)) / 864e5)
+  return <main className="pagina">
+    <header className="cabecera"><h1>Pokémon Champions <span>dobles</span></h1>
+      <nav>{APARTADOS.map(([k, t]) => <button key={k} aria-current={ap === k ? 'page' : undefined} onClick={() => { setAp(k); scrollTo(0, 0) }}>{t}</button>)}</nav>
+      <p className={dias > 3 ? 'duda' : 'suave'}>Normativa {D.reg}. Datos del {fecha(D.fecha)}{dias > 3 && `, hace ${dias} días`}</p></header>
+    {aviso && <p className="duda" role="status">{aviso}</p>}
+    {fallo && <p className="menos" role="alert">El navegador no deja guardar. Usa «Copiar para compartir» para no perder el equipo.</p>}
+    {ap === 'equipo' ? <Equipo g={g} cambiar={setG} /> : ap === 'partida' ? <Partida g={g} cambiar={setG} ir={() => setAp('equipo')} /> : ap === 'torneos' ? <Torneos cambiar={setG} ir={() => { setAp('equipo'); scrollTo(0, 0) }} /> : <Entrenar g={g} cambiar={setG} ir={() => setAp('equipo')} />}
+  </main>
+}
+
+const raiz = createRoot(document.getElementById('app')!)
+fetch(import.meta.env.BASE_URL + 'datos.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Datos> })
+  .then(d => { cargar(d); raiz.render(<StrictMode><App /></StrictMode>) })
+  .catch(e => { console.error(e); raiz.render(<main className="pagina"><h1>No se han podido cargar los datos</h1><p>Recarga la página. Si sigue igual, vuelve a abrir el programa con conexión a internet.</p></main>) })
