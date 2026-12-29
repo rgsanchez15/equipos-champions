@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MOVIL, cerrarCapas, fecha, type Guardado } from './comun.tsx'
+import { Carga, LOGO } from './carga.tsx'
+import { MOVIL, TACTIL, cerrarCapas, fecha, type Guardado } from './comun.tsx'
 import { Equipo } from './equipo.tsx'
 import { D, cargar, nuevo, type Datos, type Mon } from './motor.ts'
 import { BarraMovil, EquipoMovil } from './movil.tsx'
@@ -8,6 +9,7 @@ import { Entrenar, Partida } from './partida.tsx'
 import { Torneos } from './torneos.tsx'
 import './estilo.css'
 import './movil.css'
+import './tablet.css'
 
 const CLAVE = 'equipos-champions', EJEMPLO = ['garchomp', 'charizardmegay', 'incineroar', 'rillaboom', 'sneasler', 'whimsicott']
 let aviso = ''
@@ -30,20 +32,21 @@ function leer(): Guardado {
   }
 }
 
+const usarPantalla = (q: MediaQueryList) => useSyncExternalStore(f => { q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, () => q.matches)
 const APARTADOS = [['equipo', 'Equipo'], ['partida', 'Partida'], ['entrenar', 'Entrenar'], ['torneos', 'Torneos']] as const
 function App() {
   const [g, setG] = useState(leer), [ap, setAp] = useState<string>('equipo'), [fallo, setFallo] = useState(false)
   useEffect(() => { try { localStorage.setItem(CLAVE, JSON.stringify(g)); setFallo(false) } catch { setFallo(true) } }, [g])
   const dias = Math.floor((Date.now() - +new Date(D.fecha)) / 864e5)
-  const movil = useSyncExternalStore(f => { MOVIL.addEventListener('change', f); return () => MOVIL.removeEventListener('change', f) }, () => MOVIL.matches)
+  const tactil = usarPantalla(TACTIL), tablet = !usarPantalla(MOVIL) && tactil
   const irA = (k: string) => { cerrarCapas(); setAp(k); scrollTo(0, 0) }, normativa = `Normativa ${D.reg}. Datos del ${fecha(D.fecha)}${dias > 3 ? `, hace ${dias} días` : ''}`
-  if (movil) return <div className="movil"><main>
+  if (tactil) return <div className={tablet ? 'movil tablet' : 'movil'}><main>
     {aviso && <p className="duda" role="status">{aviso}</p>}
     {fallo && <p className="menos" role="alert">El navegador no deja guardar. Comparte el equipo contigo para no perderlo.</p>}
-    {ap === 'equipo' ? <EquipoMovil g={g} cambiar={setG} normativa={normativa} /> : ap === 'partida' ? <Partida g={g} cambiar={setG} ir={() => irA('equipo')} /> : ap === 'torneos' ? <Torneos cambiar={setG} ir={() => irA('equipo')} /> : <Entrenar g={g} cambiar={setG} ir={() => irA('equipo')} />}
+    {ap === 'equipo' ? <EquipoMovil g={g} cambiar={setG} normativa={normativa} tablet={tablet} /> : ap === 'partida' ? <Partida g={g} cambiar={setG} ir={() => irA('equipo')} /> : ap === 'torneos' ? <Torneos cambiar={setG} ir={() => irA('equipo')} /> : <Entrenar g={g} cambiar={setG} ir={() => irA('equipo')} />}
   </main><BarraMovil l={APARTADOS} ap={ap} ir={irA} /></div>
   return <main className="pagina">
-    <header className="cabecera"><h1>Pokémon Champions <span>dobles</span></h1>
+    <header className="cabecera"><h1><img className="logo" src={LOGO} alt="MansoDex" /></h1>
       <nav>{APARTADOS.map(([k, t]) => <button key={k} aria-current={ap === k ? 'page' : undefined} onClick={() => { setAp(k); scrollTo(0, 0) }}>{t}</button>)}</nav>
       <p className={dias > 3 ? 'duda' : 'suave'}>Normativa {D.reg}. Datos del {fecha(D.fecha)}{dias > 3 && `, hace ${dias} días`}</p></header>
     {aviso && <p className="duda" role="status">{aviso}</p>}
@@ -53,6 +56,9 @@ function App() {
 }
 
 const raiz = createRoot(document.getElementById('app')!)
+raiz.render(<Carga />)
+// La carga se ve al menos una vuelta entera de la animación; sin animaciones no se espera
+const vuelta = new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2400))
 fetch(import.meta.env.BASE_URL + 'datos.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Datos> })
-  .then(d => { cargar(d); raiz.render(<StrictMode><App /></StrictMode>) })
+  .then(async d => { await vuelta; cargar(d); raiz.render(<StrictMode><App /></StrictMode>) })
   .catch(e => { console.error(e); raiz.render(<main className="pagina"><h1>No se han podido cargar los datos</h1><p>Recarga la página. Si sigue igual, vuelve a abrir el programa con conexión a internet.</p></main>) })

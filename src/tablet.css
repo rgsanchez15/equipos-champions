@@ -1,0 +1,90 @@
+/* Solo tablet: encima de movil.css. Con 960 px o más (casi siempre, en horizontal) el menú pasa a la izquierda */
+.tablet{--lateral:0px;--abajo:calc(64px + env(safe-area-inset-bottom))}
+.tablet main{max-width:900px;gap:18px;padding:calc(20px + env(safe-area-inset-top)) 28px calc(28px + var(--abajo))}
+.tablet h1{font-size:32px}
+.tablet .grande,.tablet main>.bloque>header h2{font-size:32px}
+.tablet .barra button{padding:10px 0 8px;font-size:14px}
+.tablet .botones-m{display:flex}
+.tablet .hoja .botones-m>*{flex:1}
+
+/* los seis */
+.tablet .seis-m{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tablet .pieza{height:clamp(170px,23vh,250px);border-radius:24px 24px 24px 60px;padding:0 16px 16px 28px}
+.tablet .pieza.hueco-m{padding:0}
+.tablet .pieza .poke{width:auto;height:74%;aspect-ratio:1;right:8px;top:4px}
+.tablet .pieza b{font-size:22px}
+.tablet .pieza>span{font-size:16px}
+.tablet .lado-m{display:grid;gap:18px;align-content:start;min-width:0}
+.tablet .plegados summary h2{font-size:19px}
+.tablet .amenazas{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.tablet .debilidades{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+
+/* ficha: ocupa la pantalla justa y cada columna se desplaza por su lado */
+.tablet main:has(>.ficha-m){max-width:none;padding:0}
+.tablet .ficha-m{margin:0;height:calc(100dvh - var(--abajo));display:grid;grid-template-rows:auto minmax(0,1fr)}
+.tablet .heroe{padding:calc(12px + env(safe-area-inset-top)) 20px 14px;border-bottom-left-radius:72px}
+.tablet .carrusel>div{gap:8px}
+.tablet .carrusel>div button{flex-basis:60px;height:52px}
+.tablet .carrusel .poke{width:46px;height:46px}
+.tablet .quien-m{grid-template-columns:minmax(0,1fr) 230px;padding:0 20px 0 40px;min-height:140px}
+.tablet .quien-m h1{font-size:40px}
+.tablet .quien-m>.poke{max-width:210px;max-height:140px}
+.paneles-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0}
+.paneles-m>div{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--alto) transparent;overscroll-behavior:contain;min-height:0}
+.paneles-m>div+div{border-left:1px solid var(--panel)}
+.tablet .pest-m{padding:0 14px}
+.tablet .cuerpo-m{padding:18px 20px 120px}
+.tablet .cambio{bottom:calc(var(--abajo) + 12px);left:calc(50% + var(--lateral)/2)}
+
+/* los paneles salen en el centro, no pegados abajo */
+.tablet .hoja{margin:auto;max-width:620px;width:calc(100% - 56px);border-radius:24px;max-height:min(84dvh,860px)}
+.tablet .hoja.alta{height:min(84dvh,860px)}
+
+/* Partida, Entrenar y Torneos */
+.tablet .caminos{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tablet .caminos button{grid-template-columns:minmax(0,1fr);align-content:end;gap:4px;min-height:230px;padding:20px;border-radius:24px 24px 24px 60px;padding-left:28px}
+.tablet .caminos button>span:first-child{grid-row:auto;margin-bottom:10px}
+.tablet .caminos .poke{width:92px;height:92px}
+.tablet .caminos .poke+.poke{margin-left:-26px}
+.tablet .rejilla{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
+.tablet .rivales{gap:12px;max-width:640px}
+.tablet .plan{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tablet .desliza{max-width:640px}
+.tablet .resultado{max-width:520px}
+.tablet .apuntar{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 32px}
+.tablet .apuntar .boton{width:auto;min-width:260px}
+.tablet .marcadores{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+.tablet .pregunta{padding-top:6vh;gap:26px}
+.tablet .pregunta h2{font-size:32px}
+.tablet .cara{gap:100px;height:210px}
+.tablet .cara img{max-width:240px;max-height:200px}
+.tablet .respuestas,.tablet .solucion{max-width:620px}
+.tablet .respuestas .opcion{min-height:72px;font-size:19px}
+.tablet .filtros{flex-wrap:wrap;margin:16px 0;padding:0;overflow:visible}
+.tablet .torneo{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tablet .fichero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0;padding:0;overflow:visible}
+.tablet .bloque:has(>.fichero)>header{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+
+@media(min-width:960px){
+.tablet{--lateral:calc(96px + env(safe-area-inset-left));--abajo:0px;padding-left:var(--lateral)}
+.tablet main{max-width:1180px;padding-bottom:36px}
+.tablet .barra{inset:0 auto 0 0;width:var(--lateral);flex-direction:column;gap:10px;padding:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
+.tablet .barra button{flex:none;max-width:none;padding:14px 0}
+/* a la izquierda los seis; a la derecha, lo que dicen de tu equipo */
+.tablet main:has(>.seis-m){grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px 28px;align-items:start}
+.tablet main>:not(.seis-m,.lado-m){grid-column:1/-1}
+.tablet .pieza{height:clamp(190px,37vh,300px)}
+.tablet .pieza .poke{height:66%}
+.tablet .pieza b{font-size:20px}
+/* todo el nombre en una línea: la altura es para las columnas */
+.tablet .heroe{display:flex;align-items:center;gap:8px;padding:12px 16px 12px 24px}
+.tablet .carrusel{display:contents}
+.tablet .carrusel>div{flex:none;order:2}
+.tablet .carrusel>.redondo:last-child{order:3}
+.tablet .carrusel>div button{width:52px}
+.tablet .quien-m{order:1;flex:1;min-width:0;grid-template-columns:fit-content(100%) 170px;gap:20px;min-height:112px;padding:0 0 0 8px}
+.tablet .quien-m h1{font-size:32px}
+.tablet .quien-m>.poke{max-width:160px;max-height:112px}
+.tablet .cuerpo-m{padding:18px 26px 100px}
+.tablet .fichero,.tablet .marcadores{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

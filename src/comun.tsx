@@ -15,6 +15,8 @@ export const borrarEquipo = (g: Guardado): Guardado => { const equipos = g.equip
 
 /* ---------- móvil: el botón «atrás» del teléfono cierra lo último que se abrió ---------- */
 export const MOVIL = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)')
+/** Móvil o tablet: pantallas que se manejan con el dedo. Una ventana pequeña de ordenador, con ratón, no entra */
+export const TACTIL = matchMedia('(max-width: 700px), (max-width: 1600px) and (pointer: coarse)')
 const pila: (() => void)[] = []
 let cerrando = false
 addEventListener('popstate', () => {
@@ -25,7 +27,7 @@ addEventListener('popstate', () => {
 })
 /** Apunta cómo cerrar lo que se acaba de abrir. En ordenador no hace nada */
 export function capa(cerrar: () => void) {
-  if (!MOVIL.matches) return
+  if (!TACTIL.matches) return
   history.scrollRestoration = 'manual'
   if (!pila.length) history.replaceState({ n: 0 }, '')
   pila.push(cerrar)
@@ -60,7 +62,7 @@ export function Buscador({ elegir, equipo = [], sugerencias, cerrar, titulo }: {
   const sug = sugerencias && !b ? sugerir(equipo) : []
   return <div className="buscador">
     {titulo && <header className="entre"><h2>{titulo}</h2>{cerrar && <button className="enlace" onClick={cerrar}>Cancelar</button>}</header>}
-    <input type="search" autoFocus={!MOVIL.matches} placeholder="Escribe un nombre" aria-label="Buscar Pokémon" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && b && todos[0]) elegir(todos[0]) }} />
+    <input type="search" autoFocus={!TACTIL.matches} placeholder="Escribe un nombre" aria-label="Buscar Pokémon" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && b && todos[0]) elegir(todos[0]) }} />
     {sug.length > 0 && <><h3>{equipo.length ? 'Los que mejor encajan con tu equipo' : 'Buenos para empezar'}</h3>
       <div className="sugeridos">{sug.map(s => <button key={s.id} className="sugerido" onClick={() => elegir(s.id)}><Poke id={s.id} tam={52} /><span><b>{nombre(s.id)}</b><span className="suave">{s.porque[0].toUpperCase() + s.porque.slice(1)}.</span></span></button>)}</div>
       <h3>Los más usados</h3></>}

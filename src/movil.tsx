@@ -1,4 +1,4 @@
-// Interfaz de móvil: el apartado Equipo en dos niveles (los seis y la ficha de uno), paneles que suben y barra inferior.
+// Interfaz de móvil y tablet: el apartado Equipo en dos niveles (los seis y la ficha de uno), paneles que suben y barra inferior.
 // La lógica es la misma que en ordenador (usarEquipo); aquí solo hay pantalla.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Importar } from './capturas.tsx'
@@ -99,9 +99,9 @@ function Rivales({ m, env, def, ver, abrir }: { m: Mon; env: Env; def: boolean; 
 const PESTANAS = [['ficha', 'Ficha'], ['puntos', 'Puntos'], ['aguanto', 'Aguanto'], ['debilito', 'Debilito'], ['primero', 'Velocidad']] as const
 const LADOS = [['Tu equipo', [...RAPIDAS, ...RESTO[0][1]]], ...RESTO.slice(1)] as typeof RESTO
 
-export function EquipoMovil({ g, cambiar, normativa }: { g: Guardado; cambiar: Cambiar; normativa: string }) {
+export function EquipoMovil({ g, cambiar, normativa, tablet }: { g: Guardado; cambiar: Cambiar; normativa: string; tablet: boolean }) {
   const q = usarEquipo(g, cambiar), { eq, deq, act, env, denv, dbase, poner, limpiar } = q, e = g.equipos[g.act]
-  const [dentro, setDentro] = useState(false), [pes, setPes] = useState<string>('ficha'), [hoja, setHoja] = useState(''), [duelo, setDuelo] = useState<Duelo | null>(null), [txt, setTxt] = useState(''), [aviso, setAviso] = useState<string[]>([])
+  const [dentro, setDentro] = useState(false), [pes, setPes] = useState<string>('ficha'), [der, setDer] = useState<string>('aguanto'), [hoja, setHoja] = useState(''), [duelo, setDuelo] = useState<Duelo | null>(null), [txt, setTxt] = useState(''), [aviso, setAviso] = useState<string[]>([])
   const alto = useRef(0), heroe = useRef<HTMLElement>(null)
   // al volver de la ficha, los seis siguen donde estaban
   useLayoutEffect(() => { scrollTo(0, dentro ? 0 : alto.current) }, [dentro])
@@ -111,6 +111,16 @@ export function EquipoMovil({ g, cambiar, normativa }: { g: Guardado; cambiar: C
   const otro = () => { q.setSel(0); limpiar(); volver() }
   const anadir = (n: string, p: Mon[]) => { cambiar(anadirEquipo(n, p)); otro() }
   const m = eq[act], dm = q.listo ? deq[act] : m, vista = dentro && !!m, r = m && metaDe(m.id), p = m && D.pokes[m.id]
+  // en tablet hay dos columnas: a la izquierda se toca el Pokémon y a la derecha se ve qué consigue
+  const izq = tablet && pes !== 'puntos' ? 'ficha' : pes, def = (tablet ? der : pes) === 'aguanto'
+  const pestanas = (l: readonly (readonly [string, string])[], on: string, ir: (k: string) => void) => <div className="pest-m" role="tablist">{l.map(([k, t]) => <button key={k} role="tab" aria-selected={on === k} onClick={() => ir(k)}>{t}</button>)}</div>
+  const cuerpo = (k: string) => <section className="cuerpo-m" key={act + k}>
+    {k !== 'ficha' && !(tablet && k === 'puntos') && <button className="ysi" aria-pressed={encendidas.length > 0} onClick={() => abrir('env')}><span className="suave">¿Y si…?</span> <b>{encendidas.join(', ') || 'Viento Afín, clima, pantallas'}</b><Trazo k="sigue" /></button>}
+    {k === 'ficha' ? <Ficha m={m} abrir={abrir} />
+      : k === 'puntos' ? <Puntos {...{ m, dm, env: denv, poner, abrir }} base={dbase?.eq[act]} agarrar={q.agarrar} />
+      : k === 'primero' ? <Primero m={dm} eq={deq} env={denv} mejorar={poner} />
+      : <Rivales m={dm} env={denv} def={k === 'aguanto'} abrir={abrir} ver={d => { setDuelo(d); abrir('duelo') }} />}
+  </section>
   const encendidas = [...RAPIDAS.filter(c => c[1](env)).map(c => c[0]), ...activas(env)]
 
   return <>
@@ -120,10 +130,10 @@ export function EquipoMovil({ g, cambiar, normativa }: { g: Guardado; cambiar: C
       <section className="seis-m" aria-label="Tu equipo">{Array.from({ length: 6 }, (_, j) => { const x = eq[j]
         return x ? <button key={j} className="pieza" style={delTipo(D.pokes[x.id].t[0])} onClick={() => entrar(j)}><Poke id={x.id} tam={104} /><b>{nombre(x.id)}</b><span>{objeto(x.it)}</span></button>
           : j === eq.length ? <button key={j} className="pieza hueco-m" onClick={() => { q.setSel(j); abrir('buscar') }}><Trazo k="anadir" />Añadir Pokémon</button> : <span key={j} className="pieza hueco-m" /> })}</section>
-      {eq.length > 0 && <Medidor eq={deq} />}
+      <div className="lado-m">{eq.length > 0 && <Medidor eq={deq} />}
       {avisos(eq).map(a => <p key={a} className="aviso-m" role="status"><span>⚠</span><span>{a}</span></p>)}
       <div className="plegados">{deq.length > 2 && <Conjunto eq={deq} />}<Datos /></div>
-      <p className="suave pie-m">{normativa}</p>
+      <p className="suave pie-m">{normativa}</p></div>
     </> : <div className="ficha-m" style={delTipo(p.t[0])}>
       <header className="heroe" ref={heroe}>
         <div className="carrusel"><button className="redondo" aria-label="Volver al equipo" onClick={() => volver()}><Trazo k="atras" /></button>
@@ -131,14 +141,8 @@ export function EquipoMovil({ g, cambiar, normativa }: { g: Guardado; cambiar: C
           <button className="redondo" aria-label={`Opciones de ${nombre(m.id)}`} onClick={() => abrir('mas')}><Trazo k="mas" /></button></div>
         <div className="quien-m"><div><h1>{nombre(m.id)}</h1><p className="tipos-m">{p.t.map(t => <Tipo key={t} t={t} />)}</p><p>{r ? <><b>{num(r.u)} %</b> en torneos{r.lad && <><br /><b>{r.lad.pos}.º</b> en la clasificatoria</>}</> : 'Casi nadie lo usa'}</p></div><Poke key={m.id} id={m.id} ani titulo={nombre(m.id)} /></div>
       </header>
-      <div className="pest-m" role="tablist">{PESTANAS.map(([k, t]) => <button key={k} role="tab" aria-selected={pes === k} onClick={() => { setPes(k); q.setUltimo(null); scrollTo(0, Math.min(scrollY, heroe.current!.offsetHeight)) }}>{t}</button>)}</div>
-      <section className="cuerpo-m" key={act + pes}>
-        {pes !== 'ficha' && <button className="ysi" aria-pressed={encendidas.length > 0} onClick={() => abrir('env')}><span className="suave">¿Y si…?</span> <b>{encendidas.join(', ') || 'Viento Afín, clima, pantallas'}</b><Trazo k="sigue" /></button>}
-        {pes === 'ficha' ? <Ficha m={m} abrir={abrir} />
-          : pes === 'puntos' ? <Puntos {...{ m, dm, env: denv, poner, abrir }} base={dbase?.eq[act]} agarrar={q.agarrar} />
-          : pes === 'primero' ? <Primero m={dm} eq={deq} env={denv} mejorar={poner} />
-          : <Rivales m={dm} env={denv} def={pes === 'aguanto'} abrir={abrir} ver={d => { setDuelo(d); abrir('duelo') }} />}
-      </section>
+      {tablet ? <div className="paneles-m"><div>{pestanas(PESTANAS.slice(0, 2), izq, setPes)}{cuerpo(izq)}</div><div>{pestanas(PESTANAS.slice(2), der, setDer)}{cuerpo(der)}</div></div>
+        : <>{pestanas(PESTANAS, pes, k => { setPes(k); q.setUltimo(null); scrollTo(0, Math.min(scrollY, heroe.current!.offsetHeight)) })}{cuerpo(pes)}</>}
       {dbase && q.listo && !hoja && <Cambio u={dbase} eq={deq} env={denv} act={act} cerrar={() => q.setUltimo(null)} />}
     </div>}
 
@@ -172,7 +176,7 @@ export function EquipoMovil({ g, cambiar, normativa }: { g: Guardado; cambiar: C
       {LADOS.map(([t, l]) => <div key={t} className="grupo-m" role="group" aria-label={t}><h3>{t}</h3>{l.map(c => <button key={c[0]} className="interruptor" aria-pressed={c[1](env)} onClick={() => q.estrategia(c[2](env, !c[1](env)), `${c[0]}${t === 'Rival' ? ' del rival' : ''}: ${c[1](env) ? 'desactivado' : 'activado'}`)}>{c[0]}</button>)}</div>)}
       <div className="botones-m"><button className="boton" onClick={() => volver()}>Listo</button>{encendidas.length > 0 && <button className="boton claro" onClick={() => q.estrategia(ENV, 'Estrategias: todas desactivadas')}>Quitar todo</button>}</div></Hoja>}
     {vista && hoja === 'parejas' && <Hoja titulo="Parejas peligrosas"><p className="suave">Por separado las aguantas, pero no si te atacan las dos en el mismo turno.</p>{parejas(dm, denv).map(x => <div key={x.a + x.b} className="pareja-m"><Poke id={x.a} tam={52} /><Poke id={x.b} tam={52} /><span><b>{nombre(x.a)}</b> con {D.movs[x.ma].n} y <b>{nombre(x.b)}</b> con {D.movs[x.mb].n}</span><b className="menos">{pctNum(x.p)} %</b></div>)}</Hoja>}
-    {vista && duelo && hoja === 'duelo' && <Hoja alta titulo={`${nombre(m.id)} y ${nombre(duelo.r.id)}`}><div className="cara-m"><Poke id={m.id} tam={96} /><Poke id={duelo.r.id} tam={96} /></div><Detalle m={dm} {...duelo} def={pes === 'aguanto'} env={denv} eq={deq} mejorar={elige} /></Hoja>}
+    {vista && duelo && hoja === 'duelo' && <Hoja alta titulo={`${nombre(m.id)} y ${nombre(duelo.r.id)}`}><div className="cara-m"><Poke id={m.id} tam={96} /><Poke id={duelo.r.id} tam={96} /></div><Detalle m={dm} {...duelo} def={def} env={denv} eq={deq} mejorar={elige} /></Hoja>}
   </>
 }
 
