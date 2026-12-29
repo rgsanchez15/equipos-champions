@@ -26,7 +26,7 @@ textarea{width:100%;font-family:Consolas,monospace;font-size:13px;margin:8px 0}
 .enlace{background:none;border:0;color:var(--hielo);text-decoration:underline;text-underline-offset:3px;padding:4px 6px}
 
 .cabecera{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
-.logo{display:block;height:40px;width:auto}
+.cabecera h1 span{color:var(--suave);font-weight:500}
 .cabecera p{margin-left:auto}
 .cabecera nav{display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px}
 .cabecera nav button{background:none;border:0;border-radius:9px;padding:7px 24px;font-size:17px;font-weight:600;color:var(--suave)}
