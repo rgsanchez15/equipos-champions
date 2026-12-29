@@ -279,7 +279,7 @@ export function sugerir(eq: Mon[]) {
   }).sort((a, b) => b.v - a.v).slice(0, 5)
 }
 export const lista = (l: string[]) => l.length > 1 ? `${l.slice(0, -1).join(', ')} ${/^h?i/i.test(l.at(-1)!) ? 'e' : 'y'} ${l.at(-1)}` : l[0] ?? ''
-const deEstado = (x: string) => (gen.moves.get(x)?.category ?? 'Status') === 'Status'
+export const deEstado = (x: string) => (gen.moves.get(x)?.category ?? 'Status') === 'Status'
 /** Qué hace un movimiento: sus datos y la explicación del juego */
 export const detalle = (x: string) => { const v = D.movs[x]; return `${TIPOS[v.t][0]}, ${deEstado(x) ? 'de estado' : `${v.c === 'P' ? 'físico' : 'especial'}, potencia ${v.p > 1 ? v.p : 'variable'}`}${v.pr ? `, prioridad ${v.pr > 0 ? '+' : '−'}${Math.abs(v.pr)}` : ''}. ${v.d}` }
 export const num = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',')

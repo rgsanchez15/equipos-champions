@@ -1,6 +1,6 @@
 // Apartado Torneos: equipos reales para copiar o tomar como referencia
 import { useMemo, useState, type ReactNode } from 'react'
-import { Icono, Poke, Tipo, anadirEquipo, delTipo, fecha, objeto, type Cambiar } from './comun.tsx'
+import { Icono, Poke, Tipo, anadirEquipo, capa, delTipo, fecha, objeto, volver, type Cambiar } from './comun.tsx'
 import { D, NAT, STATS, completar, detalle, metaDe, nombre, type EquipoReal, type Mon } from './motor.ts'
 
 const lunes = (f: string) => { const d = new Date(f + 'T12:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10) }
@@ -38,7 +38,7 @@ export function Torneos({ cambiar, ir }: { cambiar: Cambiar; ir: () => void }) {
   const eq = useMemo(() => e?.p.map(completar) ?? [], [e])
   return <>
     {e && <section className="bloque">
-      <header className="entre"><h2 className="grande">{e.torneo}</h2><span><button className="enlace" onClick={() => setE(null)}>Volver</button><button className="boton" onClick={() => { cambiar(anadirEquipo(`${e.puesto}.º de ${e.de}, ${fecha(e.fecha)}`, eq)); ir() }}>Copiar a mis equipos</button></span></header>
+      <header className="entre"><h2 className="grande">{e.torneo}</h2><span><button className="enlace" onClick={() => volver(() => setE(null))}>Volver</button><button className="boton" onClick={() => { cambiar(anadirEquipo(`${e.puesto}.º de ${e.de}, ${fecha(e.fecha)}`, eq)); ir() }}>Copiar a mis equipos</button></span></header>
       <p><Puesto e={e} /></p>
       <div className="fichero">{eq.map(m => <Ficha key={m.id} m={m} />)}</div>
       <p className="suave">El objeto, la habilidad, la naturaleza y los ataques son los que llevó el jugador. Los puntos no se publican en los torneos: son los que más se usan con ese Pokémon y esa naturaleza en {D.ladder ? 'la clasificatoria del juego y en Showdown' : 'Showdown'}.</p>
@@ -47,7 +47,7 @@ export function Torneos({ cambiar, ir }: { cambiar: Cambiar; ir: () => void }) {
     <section className="bloque" hidden={!!e}>
       <h2 className="grande">Equipos de torneo</h2>
       <p className="suave">Los ocho primeros de cada torneo con 32 jugadores o más, normativa {D.reg}. Pulsa uno para ver qué llevaba y copiarlo.</p>
-      <Lista l={l} usar={x => { setE(x); scrollTo(0, 0) }}>
+      <Lista l={l} usar={x => { setE(x); capa(() => setE(null)); scrollTo(0, 0) }}>
         {semanas.map(s => <button key={s} className="interruptor" aria-pressed={semana === s} onClick={() => setSemana(s)}>{s === ahora ? 'Esta semana' : `Semana del ${fecha(s)}`}</button>)}
         {semanas.length > 1 && <button className="interruptor" aria-pressed={!semana} onClick={() => setSemana('')}>Todas</button>}
         <label className="casilla"><input type="checkbox" checked={oro} onChange={x => setOro(x.target.checked)} /> Solo ganadores</label>

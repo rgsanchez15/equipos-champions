@@ -1,14 +1,13 @@
 // Apartado Equipo
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import { Importar } from './capturas.tsx'
-import { sinRepetir } from './diario.ts'
-import { Buscador, COLOR, Desplegable, Icono, Poke, Tipo, anadirEquipo, color, delTipo, fecha, objeto, pctNum, type Cambiar, type Guardado } from './comun.tsx'
+import { Buscador, COLOR, Desplegable, Icono, Poke, Tipo, anadirEquipo, borrarEquipo, color, delTipo, fecha, objeto, pctNum, renombrarEquipo, type Cambiar, type Guardado } from './comun.tsx'
 import { D, ENV, NAT, RIVALES, STATS, TIPOS, aguante, amenazas, antes, avisos, detalle, eficacia, exportar, grado, libres, lista, metaDe, minimo, nombre, nota, nuevo, num, parejas, pegada, pista, porque, puntosPara, remate, resultado, stat, velocidad, type Env, type Golpe, type Mon, type Rival } from './motor.ts'
 
 /* ---------- cuentas de cada Pokémon contra el meta ---------- */
 interface Cuentas { st: number[]; ag: string[]; ko: string[]; ve: string[] }
 const memo = new Map<string, Cuentas>()
-function cuentas(m: Mon, env: Env): Cuentas {
+export function cuentas(m: Mon, env: Env): Cuentas {
   const k = JSON.stringify([m, env])
   let c = memo.get(k)
   if (!c) {
@@ -19,8 +18,8 @@ function cuentas(m: Mon, env: Env): Cuentas {
   }
   return c
 }
-const algunos = (l: string[]) => l.length > 5 ? `${l.slice(0, 5).map(nombre).join(', ')} y ${l.length - 5} más` : lista(l.map(nombre))
-const Dif = ({ a, b }: { a: number; b?: number }) => b === undefined || a === b ? null : <span className={a > b ? 'mas' : 'menos'}> {a > b ? '+' : '−'}{Math.abs(a - b)}</span>
+export const algunos = (l: string[]) => l.length > 5 ? `${l.slice(0, 5).map(nombre).join(', ')} y ${l.length - 5} más` : lista(l.map(nombre))
+export const Dif = ({ a, b }: { a: number; b?: number }) => b === undefined || a === b ? null : <span className={a > b ? 'mas' : 'menos'}> {a > b ? '+' : '−'}{Math.abs(a - b)}</span>
 
 /** Lo último que se ha tocado y cómo estaba todo justo antes */
 interface Ultimo { que: string; eq: Mon[]; env: Env }
@@ -29,19 +28,20 @@ interface Ultimo { que: string; eq: Mon[]; env: Env }
 type Clave = [string, (e: Env) => boolean, (e: Env, v: boolean) => Env]
 const lado = (l: 'yo' | 'el', k: keyof Env['yo'], n: string): Clave => [n, e => e[l][k], (e, v) => ({ ...e, [l]: { ...e[l], [k]: v } })]
 const uno = (c: 'clima' | 'campo', v: string, n: string): Clave => [n, e => e[c] === v, (e, on) => ({ ...e, [c]: on ? v : '' })]
-const RAPIDAS: Clave[] = [lado('yo', 'afin', 'Viento Afín'), ['Espacio Raro', e => e.raro, (e, v) => ({ ...e, raro: v })], lado('yo', 'refuerzo', 'Refuerzo'), lado('yo', 'intim', 'Intimidación')]
-const RESTO: [string, Clave[]][] = [
+export const RAPIDAS: Clave[] = [lado('yo', 'afin', 'Viento Afín'), ['Espacio Raro', e => e.raro, (e, v) => ({ ...e, raro: v })], lado('yo', 'refuerzo', 'Refuerzo'), lado('yo', 'intim', 'Intimidación')]
+export const RESTO: [string, Clave[]][] = [
   ['Tu lado', [lado('yo', 'reflejo', 'Reflejo'), lado('yo', 'pantalla', 'Pantalla de Luz'), lado('yo', 'gastado', 'Liviano activado')]],
   ['Clima', [uno('clima', 'Sun', 'Sol'), uno('clima', 'Rain', 'Lluvia'), uno('clima', 'Sand', 'Arena'), uno('clima', 'Snow', 'Nieve')]],
   ['Campo', [uno('campo', 'Grassy', 'Hierba'), uno('campo', 'Psychic', 'Psíquico'), uno('campo', 'Electric', 'Eléctrico'), uno('campo', 'Misty', 'Niebla')]],
   ['Rival', [lado('el', 'afin', 'Viento Afín'), lado('el', 'refuerzo', 'Refuerzo'), lado('el', 'intim', 'Intimidación'), lado('el', 'reflejo', 'Reflejo'), lado('el', 'pantalla', 'Pantalla de Luz'), lado('el', 'gastado', 'Liviano activado')]],
 ]
+export const activas = (env: Env) => RESTO.flatMap(([g, l]) => l.filter(c => c[1](env)).map(c => g === 'Rival' ? `${c[0]} del rival` : g === 'Campo' ? `Campo ${c[0]}` : c[0]))
 function Estrategias({ env, poner }: { env: Env; poner: (e: Env, que: string) => void }) {
   const boton = (c: Clave, de = '') => <button key={c[0]} className="interruptor" aria-pressed={c[1](env)} onClick={() => poner(c[2](env, !c[1](env)), `${c[0]}${de}: ${c[1](env) ? 'desactivado' : 'activado'}`)}>{c[0]}</button>
-  const activas = RESTO.flatMap(([g, l]) => l.filter(c => c[1](env)).map(c => g === 'Rival' ? `${c[0]} del rival` : g === 'Campo' ? `Campo ${c[0]}` : c[0]))
+  const mas = activas(env)
   return <section className="condiciones" aria-label="Estrategias">
     <span className="suave">¿Y si tuvieras…?</span>{RAPIDAS.map(c => boton(c))}
-    <details className="menu"><summary className="interruptor">{activas.length ? `Más: ${activas.join(', ')}` : 'Clima, campo, pantallas y rival'}</summary><div className="caja">{RESTO.map(([g, l]) => <div key={g} className="grupo" role="group" aria-label={g}><span>{g}</span>{l.map(c => boton(c, g === 'Rival' ? ' del rival' : ''))}</div>)}</div></details>
+    <details className="menu"><summary className="interruptor">{mas.length ? `Más: ${mas.join(', ')}` : 'Clima, campo, pantallas y rival'}</summary><div className="caja">{RESTO.map(([g, l]) => <div key={g} className="grupo" role="group" aria-label={g}><span>{g}</span>{l.map(c => boton(c, g === 'Rival' ? ' del rival' : ''))}</div>)}</div></details>
     {env !== ENV && <button className="enlace" onClick={() => poner(ENV, 'Estrategias: todas desactivadas')}>Quitar todo</button>}
   </section>
 }
@@ -66,8 +66,8 @@ function MenuEquipos({ g, cambiar, alCambiar }: { g: Guardado; cambiar: Cambiar;
       </div></details>
     </div>
     {modo && <section className="bloque ventana">
-      {modo === 'renombrar' && <form onSubmit={x => { x.preventDefault(); if (txt.trim() && txt.trim() !== e.nombre) cambiar(g => { const n = sinRepetir(txt.trim(), [...g.equipos.map(q => q.nombre), ...g.partidas.map(q => q.equipo)]); return { ...g, equipos: g.equipos.map((q, i) => i === g.act ? { ...q, nombre: n } : q), partidas: g.partidas.map(q => q.equipo === e.nombre ? { ...q, equipo: n } : q) } }); cerrar() }}><label>Nombre del equipo <input autoFocus value={txt} maxLength={40} onChange={x => setTxt(x.target.value)} /></label> <button className="boton">Guardar</button> <button type="button" className="enlace" onClick={cerrar}>Cancelar</button></form>}
-      {modo === 'borrar' && <><p>¿Borrar «{e.nombre}»? No se puede deshacer.</p><button className="boton peligro" onClick={() => { cambiar(g => { const equipos = g.equipos.filter((_, i) => i !== g.act); return { ...g, equipos: equipos.length ? equipos : [{ nombre: 'Equipo 1', p: [] }], act: 0 } }); alCambiar(); cerrar() }}>Borrar equipo</button> <button className="enlace" onClick={cerrar}>Cancelar</button></>}
+      {modo === 'renombrar' && <form onSubmit={x => { x.preventDefault(); if (txt.trim() && txt.trim() !== e.nombre) cambiar(renombrarEquipo(txt.trim())); cerrar() }}><label>Nombre del equipo <input autoFocus value={txt} maxLength={40} onChange={x => setTxt(x.target.value)} /></label> <button className="boton">Guardar</button> <button type="button" className="enlace" onClick={cerrar}>Cancelar</button></form>}
+      {modo === 'borrar' && <><p>¿Borrar «{e.nombre}»? No se puede deshacer.</p><button className="boton peligro" onClick={() => { cambiar(borrarEquipo); alCambiar(); cerrar() }}>Borrar equipo</button> <button className="enlace" onClick={cerrar}>Cancelar</button></>}
       {modo === 'importar' && <><header className="entre"><h2>Importar equipo</h2><button className="enlace" onClick={cerrar}>Cerrar</button></header><Importar listo={(eq, dudas) => { anadir(`Equipo ${g.equipos.length + 1}`, eq); cerrar(); setAviso(dudas.length ? ['Equipo creado. Revisa esto:', ...dudas] : ['✓ Equipo creado.']) }} /></>}
       {modo === 'exportar' && <><p className="suave">Tu amigo puede importarlo aquí mismo o en Showdown.</p><textarea autoFocus rows={10} value={txt} readOnly aria-label="Texto del equipo" />
         <button className="boton" onClick={() => navigator.clipboard.writeText(txt).then(() => setAviso(['Copiado.']), () => setAviso(['El navegador no me deja copiar: selecciona el texto y pulsa Ctrl+C.']))}>Copiar</button> <button className="enlace" onClick={cerrar}>Cerrar</button></>}
@@ -77,7 +77,10 @@ function MenuEquipos({ g, cambiar, alCambiar }: { g: Guardado; cambiar: Cambiar;
 }
 
 /* ---------- editor de un Pokémon ---------- */
-const VERBO = ['aguantas a', 'debilitas de un golpe a', 'aguantas a', 'debilitas de un golpe a', 'aguantas a', 'atacas antes que']
+export const VERBO = ['aguantas a', 'debilitas de un golpe a', 'aguantas a', 'debilitas de un golpe a', 'aguantas a', 'atacas antes que']
+// las dos fuentes recortan la cola: no salir en la lista no es un 0 %
+const cuanto = (l: [string, number][], k: string) => { const u = l.find(x => x[0] === k)?.[1]; return u ? `${num(u)} %` : 'casi nadie' }
+export const donde = (r: Rival | undefined, k: string, l: 'it' | 'mv') => r?.lad && <span className="donde">En torneos, {cuanto(r[l], k)}; en la clasificatoria, {cuanto(r.lad[l], k)}.</span>
 function Editor({ m, dm, env, base, poner, agarrar, ver, buscar, quitar }: { m: Mon; dm: Mon; env: Env; base?: Mon; poner: (m: Mon, que: string, sigue?: boolean) => void; agarrar: () => void; ver: (it: string | null) => void; buscar: () => void; quitar: () => void }) {
   const p = D.pokes[m.id], r = metaDe(m.id), L = libres(m), [aviso, setAviso] = useState(''), [mirada, setMirada] = useState('')
   const pistas = useMemo(() => STATS.map((_, i) => pista(dm, i, env)), [dm, env])
@@ -85,9 +88,6 @@ function Editor({ m, dm, env, base, poner, agarrar, ver, buscar, quitar }: { m: 
   const chipsObj = p.obj ? [p.obj] : [...new Set([...its, ...(m.it ? [m.it] : [])])], chipsMov = [...new Set([...m.mv, ...(r?.mv.map(x => x[0]) ?? [])])]
   const porNombre = (l: string[], o: Record<string, { n: string }>) => l.sort((a, b) => o[a].n.localeCompare(o[b].n, 'es'))
   const valor = (x: Mon, i: number) => i === 5 ? velocidad(x, env, env.yo) : stat(x, i)
-  // las dos fuentes recortan la cola: no salir en la lista no es un 0 %
-  const cuanto = (l: [string, number][], k: string) => { const u = l.find(x => x[0] === k)?.[1]; return u ? `${num(u)} %` : 'casi nadie' }
-  const donde = (k: string, l: 'it' | 'mv') => r?.lad && <span className="donde">En torneos, {cuanto(r[l], k)}; en la clasificatoria, {cuanto(r.lad[l], k)}.</span>
   const mira = (id: string) => ({ onMouseEnter: () => setMirada(id), onFocus: () => setMirada(id), onBlur: () => setMirada('') }), lleno = m.mv.length > 3
   const vistaObj = chipsObj.includes(mirada) ? mirada : m.it, vistaMov = chipsMov.includes(mirada) ? mirada : ''
   const vista = p.ab.includes(mirada) ? mirada : D.habs[m.ab] ? m.ab : p.ab[0]
@@ -110,11 +110,11 @@ function Editor({ m, dm, env, base, poner, agarrar, ver, buscar, quitar }: { m: 
     <h3>Objeto <span className="suave">{p.obj ? 'fijo por la megaevolución' : 'pasa el ratón para ver qué hace y qué cambiaría'}</span></h3>
     <div className="opciones" onMouseLeave={() => { ver(null); setMirada('') }}>{chipsObj.map(it => <button key={it} className="opcion" aria-pressed={it === m.it} aria-describedby="explica-obj" {...mira(it)} onMouseEnter={() => { ver(it === m.it ? null : it); setMirada(it) }} onClick={() => { ver(null); if (it !== m.it) poner({ ...m, it }, `Objeto: ${objeto(it)}`) }}><Icono it={it} />{objeto(it)} <small>{!p.obj && uso(r?.it, it)}</small></button>)}
       {!p.obj && <select aria-label="Otro objeto" value="" onChange={e => poner({ ...m, it: e.target.value }, `Objeto: ${objeto(e.target.value)}`)}><option value="">Otro…</option>{porNombre(Object.keys(D.objs).filter(o => !D.objs[o].mega && !chipsObj.includes(o)), D.objs).map(o => <option key={o} value={o}>{D.objs[o].n}</option>)}</select>}</div>
-    <p id="explica-obj" className="explica">{vistaObj ? <><b>{objeto(vistaObj)}:</b> {D.objs[vistaObj].d} {donde(vistaObj, 'it')}</> : 'No lleva objeto.'}</p>
+    <p id="explica-obj" className="explica">{vistaObj ? <><b>{objeto(vistaObj)}:</b> {D.objs[vistaObj].d} {donde(r, vistaObj, 'it')}</> : 'No lleva objeto.'}</p>
     <h3>Movimientos <span className="suave">{m.mv.length} de 4, pasa el ratón para ver qué hacen</span></h3>
     <div className="opciones" onMouseLeave={() => setMirada('')}>{chipsMov.map(x => { const on = m.mv.includes(x), v = D.movs[x]; return <button key={x} className="opcion" style={delTipo(v.t)} aria-pressed={on} aria-disabled={!on && lleno} aria-describedby="explica-mov" {...mira(x)} onClick={() => (on || !lleno) && poner({ ...m, mv: on ? m.mv.filter(y => y !== x) : [...m.mv, x] }, `${on ? 'Quitado' : 'Añadido'}: ${v.n}`)}><i />{v.n} <small>{uso(r?.mv, x)}</small></button> })}
       {m.mv.length < 4 && <select aria-label="Otro movimiento" value="" onChange={e => poner({ ...m, mv: [...m.mv, e.target.value] }, `Añadido: ${D.movs[e.target.value].n}`)}><option value="">Otro…</option>{porNombre(p.mv.filter(x => !chipsMov.includes(x)), D.movs).map(x => <option key={x} value={x}>{D.movs[x].n} ({TIPOS[D.movs[x].t][0]}{D.movs[x].p ? `, ${D.movs[x].p}` : ''})</option>)}</select>}</div>
-    <p id="explica-mov" className="explica">{vistaMov ? <><b>{D.movs[vistaMov].n}:</b> {detalle(vistaMov)} {donde(vistaMov, 'mv')}{lleno && !m.mv.includes(vistaMov) && <span className="duda"> Para elegirlo, quita antes uno de los cuatro.</span>}</> : 'Aquí verás qué hace cada movimiento.'}</p>
+    <p id="explica-mov" className="explica">{vistaMov ? <><b>{D.movs[vistaMov].n}:</b> {detalle(vistaMov)} {donde(r, vistaMov, 'mv')}{lleno && !m.mv.includes(vistaMov) && <span className="duda"> Para elegirlo, quita antes uno de los cuatro.</span>}</> : 'Aquí verás qué hace cada movimiento.'}</p>
     <div className="puntos"><header className="entre"><h3>Puntos <span className={L ? 'duda' : 'suave'}>{L ? `te quedan ${L} de 66` : 'los 66 repartidos'}</span></h3>{r && <select aria-label="Repartos habituales" value="" onChange={e => { const v = r.v[+e.target.value]; poner({ ...m, na: v[0], sp: [...v[1]] }, 'Reparto habitual') }}><option value="">Usar un reparto habitual…</option>{r.v.map((v, i) => <option key={i} value={i}>{NAT[v[0]][0]}: {v[1].map((x, j) => x > 3 ? `${x} ${STATS[j]}` : '').filter(Boolean).join(', ')} ({pctNum(v[2])} %{r.est ? ', estimado' : ''})</option>)}</select>}</header>
       {aviso && <p className="duda" role="status">{aviso}</p>}
       {STATS.map((s, i) => { const [, mas, menos] = NAT[m.na], v = valor(m, i), h = pistas[i], d = dm.sp[i]
@@ -127,7 +127,7 @@ function Editor({ m, dm, env, base, poner, agarrar, ver, buscar, quitar }: { m: 
 
 /* ---------- panel de enfrentamientos ---------- */
 type Vista = 'aguanto' | 'debilito' | 'primero'
-const textoRes = (def: boolean, p: number) => {
+export const textoRes = (def: boolean, p: number) => {
   const g = grado(p), n = pctNum(p)
   if (g === 'si') return `✓ ${def ? 'Lo aguantas' : 'Lo debilitas'}${p < .995 ? ` (${n} %)` : ''}`
   if (g === 'duda') return `~ ${def ? 'Lo aguantas' : 'Lo debilitas'} el ${n} %`
@@ -140,7 +140,7 @@ function Fila({ m, r, def, p, golpes, env, eq, mejorar }: { m: Mon; r: Rival; de
     {abierta && <Detalle {...{ m, r, def, p, golpes, env, eq, mejorar }} />}
   </details>
 }
-function Detalle({ m, r, def, p, golpes, env, eq, mejorar }: Parameters<typeof Fila>[0]) {
+export function Detalle({ m, r, def, p, golpes, env, eq, mejorar }: Parameters<typeof Fila>[0]) {
   const tipico = r.vs[0].m, g = golpes[0], L = libres(m)
   const arreglo = useMemo(() => {
     if (!g || p >= .9) return null
@@ -157,7 +157,7 @@ function Detalle({ m, r, def, p, golpes, env, eq, mejorar }: Parameters<typeof F
     <p className="suave">Lo que quita está calculado con el {nombre(r.id)} más habitual: {NAT[tipico.na][0]}, {objeto(tipico.it)}, {tipico.sp.map((x, i) => x > 3 ? `${x} ${STATS[i]}` : '').filter(Boolean).join(', ')}{r.est ? ' (reparto estimado: aún no hay datos suyos)' : ''}. El tanto por ciento cuenta sus {r.vs.length} versiones más usadas.</p>
   </div>
 }
-function Primero({ m, eq, env, mejorar }: { m: Mon; eq: Mon[]; env: Env; mejorar: (m: Mon, que: string) => void }) {
+export function Primero({ m, eq, env, mejorar }: { m: Mon; eq: Mon[]; env: Env; mejorar: (m: Mon, que: string) => void }) {
   const l = RIVALES.map(r => ({ r, p: antes(m, r, env), v: velocidad(r.vs[0].m, env, env.el) })), g = [['Vas antes que', 'si'], ['Depende de sus puntos u objeto', 'duda'], ['Van antes que tú', 'no']] as const
   const prio = RIVALES.flatMap(r => r.mv.filter(([x, u]) => D.movs[x].pr! > 0 && D.movs[x].p && u >= 20).map(([x, u]) => ({ r, x, u })))
   return <>
@@ -185,7 +185,7 @@ function Panel({ m, eq, env, mejorar }: { m: Mon; eq: Mon[]; env: Env; mejorar: 
 
 /* ---------- desplegables de equipo ---------- */
 const NIVELES: [number, string][] = [[80, 'De los más sólidos'], [60, 'Nivel de torneo, bien armado'], [40, 'Nivel de torneo'], [20, 'Le falta para nivel de torneo'], [0, 'Tiene mucho que mejorar']]
-function Medidor({ eq, antes }: { eq: Mon[]; antes?: Mon[] }) {
+export function Medidor({ eq, antes }: { eq: Mon[]; antes?: Mon[] }) {
   const x = useMemo(() => eq.length === 6 ? nota(eq) : null, [eq]), y = useMemo(() => antes?.length === 6 ? nota(antes) : null, [antes])
   const real = useMemo(() => resultado(eq), [eq])
   if (!x) return <p className="suave">Completa los seis Pokémon para ver la nota del equipo.</p>
@@ -200,7 +200,7 @@ function Medidor({ eq, antes }: { eq: Mon[]; antes?: Mon[] }) {
     <p className="suave">Desde 40, nivel de torneo; uno normal ronda los 70. Sirve para detectar equipos flojos, no para saber quién ganará. No ve la estrategia: Viento Afín, Espacio Raro, pantallas, clima… {real && 'Un buen resultado real dice más que esta nota.'}</p>
   </details>
 }
-function Conjunto({ eq }: { eq: Mon[] }) {
+export function Conjunto({ eq }: { eq: Mon[] }) {
   const am = useMemo(() => amenazas(eq), [eq]), [tipo, setTipo] = useState('')
   const quienes = (titulo: string, clase: string, f: (x: number) => boolean) => { const l = eq.map(m => ({ m, x: eficacia(tipo, D.pokes[m.id].t) })).filter(e => f(e.x)); return <div><h3 className={clase}>{titulo}</h3>{l.length ? <ul>{l.map(({ m, x }) => <li key={m.id}><Poke id={m.id} tam={56} /><b>{nombre(m.id)}</b><span className={clase}>{x ? `×${String(x).replace('.', ',')}` : 'Inmune'}</span></li>)}</ul> : <p className="suave">Ninguno.</p>}</div> }
   const tipos = Object.keys(TIPOS).map(t => { const e = eq.map(m => eficacia(t, D.pokes[m.id].t)); return { t, d: e.filter(x => x > 1).length, r: e.filter(x => x < 1).length } }), malos = tipos.filter(x => x.d >= 3)
@@ -215,14 +215,14 @@ function Conjunto({ eq }: { eq: Mon[] }) {
     </Desplegable>
   </>
 }
-const Datos = () => <Desplegable titulo="De dónde salen los datos" extra={`${D.torneos.equipos} equipos de torneo, normativa ${D.reg}`}>
+export const Datos = () => <Desplegable titulo="De dónde salen los datos" extra={`${D.torneos.equipos} equipos de torneo, normativa ${D.reg}`}>
   <p>Quién se usa y con qué objeto, movimientos y naturaleza: {D.torneos.n} torneos de Limitless del {fecha(D.torneos.desde)} al {fecha(D.torneos.hasta)}. Se actualiza cada día.</p>
   <p>Los puntos de cada rival no se publican en los torneos. Salen {D.ladder ? <>a medias de la clasificatoria del juego, al {fecha(D.ladder.fecha)} (<a href="https://championsbattledata.com/" target="_blank" rel="noreferrer">datos de Pokémon Champions Battle Data</a>, web de aficionados, cada día), y</> : 'solo'} de las partidas de nivel alto de Showdown que recoge Smogon ({D.smogon.mes}, normativa {D.smogon.reg}, cada mes).</p>
   {D.ladder && <p>La clasificatoria junta cada Pokémon con sus megas, y publica por separado las naturalezas y los puntos: la app empareja los que tienen sentido juntos.</p>}
   <p>El daño lo calcula la calculadora oficial de Smogon, la misma que usa Showdown.</p>
 </Desplegable>
 
-function Cambio({ u, eq, env, act, cerrar }: { u: Ultimo; eq: Mon[]; env: Env; act: number; cerrar: () => void }) {
+export function Cambio({ u, eq, env, act, cerrar }: { u: Ultimo; eq: Mon[]; env: Env; act: number; cerrar: () => void }) {
   const m = eq[act], x = u.eq[act]
   if (!m || x?.id !== m.id) return null
   const a = cuentas(x, u.env), b = cuentas(m, env), si: string[] = [], no: string[] = []
@@ -235,7 +235,8 @@ function Cambio({ u, eq, env, act, cerrar }: { u: Ultimo; eq: Mon[]; env: Env; a
     {m.it.startsWith('choice') && m.it !== x.it && <p className="duda">{objeto(m.it)}: quedas bloqueado en el primer movimiento que uses.</p>}</div>
 }
 
-export function Equipo({ g, cambiar }: { g: Guardado; cambiar: Cambiar }) {
+/** Todo lo que hace el apartado Equipo, sin pantalla: la usan la interfaz de ordenador y la de móvil */
+export function usarEquipo(g: Guardado, cambiar: Cambiar) {
   const eq = g.equipos[g.act].p
   const [sel, setSel] = useState(0), [buscando, setBuscando] = useState(false), [env, setEnv] = useState(ENV), [ultimo, setUltimo] = useState<Ultimo | null>(null), [previa, setPrevia] = useState<string | null>(null)
   const agarre = useRef<Mon[]>(eq), act = Math.min(sel, Math.max(0, eq.length - 1)), nuevoHueco = sel >= eq.length || buscando
@@ -256,6 +257,12 @@ export function Equipo({ g, cambiar }: { g: Guardado; cambiar: Cambiar }) {
     limpiar()
     if (!buscando) setSel(eq.length)
   }
+  const quitar = () => { guardar(eq.filter((_, i) => i !== act)); limpiar(); setSel(Math.max(0, act - 1)) }
+  return { eq, act, sel, setSel, buscando, setBuscando, nuevoHueco, env, setUltimo, setPrevia, deq, denv, listo, dbase, poner, limpiar, elegir, quitar, agarrar: () => { agarre.current = eq }, estrategia: (e: Env, que: string) => { setUltimo({ que, eq, env }); setEnv(e) } }
+}
+
+export function Equipo({ g, cambiar }: { g: Guardado; cambiar: Cambiar }) {
+  const { eq, act, sel, setSel, buscando, setBuscando, nuevoHueco, env, setUltimo, setPrevia, deq, denv, listo, dbase, poner, limpiar, elegir, quitar, agarrar, estrategia } = usarEquipo(g, cambiar)
   const av = avisos(eq)
   return <>
     <MenuEquipos g={g} cambiar={cambiar} alCambiar={() => { setSel(0); limpiar() }} />
@@ -265,10 +272,10 @@ export function Equipo({ g, cambiar }: { g: Guardado; cambiar: Cambiar }) {
       return <button key={j} className="carta" style={delTipo(D.pokes[m.id].t[0])} aria-pressed={j === sel} onClick={() => { limpiar(); setSel(j) }}><span className="foto"><Poke id={m.id} tam={72} /></span><span><b>{nombre(m.id)}</b><span className="dato">{objeto(m.it)}</span><span className="dato">Antes que <strong>{c.ve.length}</strong>/{n}<Dif a={c.ve.length} b={x?.ve.length} /></span><span className="dato">Aguanta <strong>{c.ag.length}</strong>/{n}<Dif a={c.ag.length} b={x?.ag.length} /></span></span></button> })}</section>
     {eq.length > 0 && <Medidor eq={deq} antes={dbase?.eq} />}
     {av.map(a => <p key={a} className="duda" role="status">⚠ {a}</p>)}
-    {eq.length > 0 && <Estrategias env={env} poner={(e, que) => { setUltimo({ que, eq, env }); setEnv(e) }} />}
+    {eq.length > 0 && <Estrategias env={env} poner={estrategia} />}
     {nuevoHueco ? <section className="bloque"><Buscador titulo={buscando ? `Cambiar ${nombre(eq[act].id)} por…` : 'Añadir Pokémon'} elegir={elegir} equipo={buscando ? eq.filter((_, i) => i !== act) : eq} sugerencias cerrar={eq.length ? () => { setBuscando(false); setSel(act) } : undefined} /></section>
       : listo && <div className="trabajo">
-        <Editor key={g.act + '/' + act + eq[act].id} m={eq[act]} dm={deq[act]} env={denv} base={dbase?.eq[act]} poner={poner} agarrar={() => { agarre.current = eq }} ver={setPrevia} buscar={() => setBuscando(true)} quitar={() => { guardar(eq.filter((_, i) => i !== act)); limpiar(); setSel(Math.max(0, act - 1)) }} />
+        <Editor key={g.act + '/' + act + eq[act].id} m={eq[act]} dm={deq[act]} env={denv} base={dbase?.eq[act]} poner={poner} agarrar={agarrar} ver={setPrevia} buscar={() => setBuscando(true)} quitar={quitar} />
         <Panel m={deq[act]} eq={deq} env={denv} mejorar={poner} />
       </div>}
     {deq.length > 2 && <Conjunto eq={deq} />}

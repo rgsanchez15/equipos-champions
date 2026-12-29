@@ -1,7 +1,7 @@
 // Apartados Partida y Entrenar
 import { useMemo, useState, type ReactNode } from 'react'
 import { Importar } from './capturas.tsx'
-import { Buscador, COLOR, Desplegable, Poke, color, fecha, objeto, type Cambiar, type Guardado, type Jugada } from './comun.tsx'
+import { Buscador, COLOR, Desplegable, Poke, capa, color, fecha, objeto, volver as atras, type Cambiar, type Guardado, type Jugada } from './comun.tsx'
 import { contar, dificiles, pareja, parecidas, salidas, tabla, type Cuenta } from './diario.ts'
 import { Lista } from './torneos.tsx'
 import { D, ENV, apoyos, completar, equiposDuros, lista, nombre, nuevo, preparar, pregunta, remate, type Mon } from './motor.ts'
@@ -17,7 +17,8 @@ export function Partida({ g, cambiar, ir }: { g: Guardado; cambiar: Cambiar; ir:
   const eq = g.equipos[g.act].p, [riv, setRiv] = useState<Mon[]>([]), [modo, setModo] = useState<Modo>('inicio'), [dudas, setDudas] = useState<string[]>([]), [hecha, setHecha] = useState(false)
   if (eq.length < 4) return <Falta ir={ir} />
   const usar = (l: Mon[], d: string[] = []) => { setRiv(l); setDudas(d); setModo('listo'); scrollTo(0, 0) }
-  const empezar = () => { setHecha(false); setRiv([]); setDudas([]); setModo('inicio') }
+  const inicio = () => { setRiv([]); setDudas([]); setModo('inicio') }, empezar = () => atras(inicio)
+  const entrar = (m: Modo) => { setHecha(false); setModo(m); capa(inicio); scrollTo(0, 0) }
   const fila = (vacios: boolean) => <div className="rivales">{Array.from({ length: vacios ? 6 : riv.length }, (_, i) => riv[i] ? <button key={i} className="rival" title="Pulsa para quitarlo" onClick={() => { setRiv(riv.filter((_, j) => j !== i)); setModo('elegir') }}><Poke id={riv[i].id} tam={72} /><b>{nombre(riv[i].id)}</b><span className="suave">{objeto(riv[i].it)}</span></button> : <span key={i} className="rival hueco">{i + 1}</span>)}</div>
   const volver = <button className="enlace" onClick={empezar}>Volver</button>
   return <>
@@ -25,9 +26,9 @@ export function Partida({ g, cambiar, ir }: { g: Guardado; cambiar: Cambiar; ir:
     {modo === 'inicio' && <section className="bloque">
       <h2 className="grande">¿Contra quién juegas?</h2>
       <div className="caminos">
-        <button onClick={() => setModo('elegir')}><span><Poke id="rillaboom" tam={72} /><Poke id="incineroar" tam={72} /></span><b>Elegir sus Pokémon</b><span className="suave">Marca los seis que ves antes del combate</span></button>
-        <button onClick={() => setModo('practicar')}><span><Poke id="garchomp" tam={72} /><Poke id="sneasler" tam={72} /></span><b>Practicar</b><span className="suave">Contra un equipo real de torneo</span></button>
-        <button onClick={() => setModo('importar')}><span><Poke id="kingambit" tam={72} /><Poke id="whimsicott" tam={72} /></span><b>Importar su equipo</b><span className="suave">Si tienes capturas o el texto</span></button>
+        <button onClick={() => entrar('elegir')}><span><Poke id="rillaboom" tam={72} /><Poke id="incineroar" tam={72} /></span><b>Elegir sus Pokémon</b><span className="suave">Marca los seis que ves antes del combate</span></button>
+        <button onClick={() => entrar('practicar')}><span><Poke id="garchomp" tam={72} /><Poke id="sneasler" tam={72} /></span><b>Practicar</b><span className="suave">Contra un equipo real de torneo</span></button>
+        <button onClick={() => entrar('importar')}><span><Poke id="kingambit" tam={72} /><Poke id="whimsicott" tam={72} /></span><b>Importar su equipo</b><span className="suave">Si tienes capturas o el texto</span></button>
       </div>
     </section>}
     {modo === 'elegir' && <section className="bloque">
@@ -67,7 +68,7 @@ function Recomendacion({ eq, riv, l }: { eq: Mon[]; riv: Mon[]; l: Jugada[] }) {
     {peligros.length > 0 && <p><span className="menos">⚠ Cuidado con {lista(peligros.map(m => nombre(m.id)))}:</span> ninguno de los cuatro le gana con claridad.</p>}
     {antes.length > 0 && <p><b>Ya has jugado contra equipos parecidos:</b> ganaste {antes.filter(x => x.gano).length} de {antes.length}.{suSalida.length > 0 && ` Entre los que más sacan de salida: ${lista(suSalida.map(c => nombre(c.k)))}.`}</p>}
     {misma && <p><b>Con esta salida</b> has ganado {misma.g} de {misma.n}.</p>}
-    <details className="sub"><summary>Ver todos los cruces</summary><div className="desliza"><table className="cruces"><thead><tr><th />{riv.map(m => <th key={m.id}><Poke id={m.id} tam={44} titulo={nombre(m.id)} /></th>)}</tr></thead><tbody>{eq.map((m, i) => <tr key={m.id} className={p.cuatro.includes(i) ? '' : 'fuera'}><th><Poke id={m.id} tam={44} titulo={nombre(m.id)} /></th>{riv.map((r, j) => { const v = p.M[i][j]; return <td key={r.id} style={color(tono(v))}>{v > .2 ? '✓ Ganas' : v < -.2 ? '✕ Pierdes' : '~ Igualado'}</td> })}</tr>)}</tbody></table></div><p className="suave">Cada cruce es uno contra uno: quién pega más fuerte y quién va antes. No tiene en cuenta cambios, protecciones ni ataques con prioridad; úsalo como punto de partida.</p></details>
+    <details className="sub"><summary>Ver todos los cruces</summary><div className="desliza"><table className="cruces"><thead><tr><th />{riv.map(m => <th key={m.id}><Poke id={m.id} tam={44} titulo={nombre(m.id)} /></th>)}</tr></thead><tbody>{eq.map((m, i) => <tr key={m.id} className={p.cuatro.includes(i) ? '' : 'fuera'}><th><Poke id={m.id} tam={44} titulo={nombre(m.id)} /></th>{riv.map((r, j) => { const v = p.M[i][j]; return <td key={r.id} style={color(tono(v))}>{v > .2 ? <>✓<span> Ganas</span></> : v < -.2 ? <>✕<span> Pierdes</span></> : <>~<span> Igualado</span></>}</td> })}</tr>)}</tbody></table></div><p className="suave">Cada cruce es uno contra uno: quién pega más fuerte y quién va antes. No tiene en cuenta cambios, protecciones ni ataques con prioridad; úsalo como punto de partida.</p></details>
   </section>
 }
 

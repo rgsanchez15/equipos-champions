@@ -10,6 +10,30 @@ export interface Jugada { fecha: string; gano: boolean; motivo: string; nota: st
 export interface Guardado { equipos: Equipo[]; act: number; partidas: Jugada[]; racha: number; mejor: number; tipos: Record<string, [number, number]> }
 export type Cambiar = (f: (g: Guardado) => Guardado) => void
 export const anadirEquipo = (nombre: string, p: Mon[]) => (g: Guardado): Guardado => ({ ...g, equipos: [...g.equipos, { nombre: sinRepetir(nombre, [...g.equipos.map(q => q.nombre), ...g.partidas.map(q => q.equipo)]), p }], act: g.equipos.length })
+export const renombrarEquipo = (nombre: string) => (g: Guardado): Guardado => { const v = g.equipos[g.act].nombre, n = sinRepetir(nombre, [...g.equipos.map(q => q.nombre), ...g.partidas.map(q => q.equipo)]); return { ...g, equipos: g.equipos.map((q, i) => i === g.act ? { ...q, nombre: n } : q), partidas: g.partidas.map(q => q.equipo === v ? { ...q, equipo: n } : q) } }
+export const borrarEquipo = (g: Guardado): Guardado => { const equipos = g.equipos.filter((_, i) => i !== g.act); return { ...g, equipos: equipos.length ? equipos : [{ nombre: 'Equipo 1', p: [] }], act: 0 } }
+
+/* ---------- móvil: el botón «atrás» del teléfono cierra lo último que se abrió ---------- */
+export const MOVIL = matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)')
+const pila: (() => void)[] = []
+let cerrando = false
+addEventListener('popstate', () => {
+  cerrando = false
+  const n = history.state?.n ?? 0
+  if (n > pila.length) history.back() // «adelante» no reabre nada
+  while (pila.length > n) pila.pop()!()
+})
+/** Apunta cómo cerrar lo que se acaba de abrir. En ordenador no hace nada */
+export function capa(cerrar: () => void) {
+  if (!MOVIL.matches) return
+  history.scrollRestoration = 'manual'
+  if (!pila.length) history.replaceState({ n: 0 }, '')
+  pila.push(cerrar)
+  history.pushState({ n: pila.length }, '')
+}
+export function volver(si?: () => void) { if (!pila.length) si?.(); else if (!cerrando) { cerrando = true; history.back() } }
+export function cerrarCapas() { if (pila.length && !cerrando) { cerrando = true; history.go(-pila.length) } }
+
 export const fecha = (f: string) => new Date(f + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
 
 export const COLOR: Record<Grado, string> = { si: 'var(--si)', duda: 'var(--duda)', no: 'var(--no)' }
@@ -28,7 +52,7 @@ export const Icono = ({ it }: { it: string }) => D.objs[it]?.s ? <img src={`http
 export const Desplegable = ({ titulo, extra, children, abierto }: { titulo: ReactNode; extra?: ReactNode; children: ReactNode; abierto?: boolean }) =>
   <details className="bloque plegado" open={abierto}><summary><h2>{titulo}</h2>{extra && <span className="suave">{extra}</span>}</summary><div className="dentro">{children}</div></details>
 
-const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export const llano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 /** Buscador de Pokémon: primero los que mejor encajan y los más usados */
 export function Buscador({ elegir, equipo = [], sugerencias, cerrar, titulo }: { elegir: (id: string) => void; equipo?: Mon[]; sugerencias?: boolean; cerrar?: () => void; titulo: string }) {
   const [q, setQ] = useState(''), ya = new Set(equipo.map(m => especie(m.id))), b = llano(q.trim())
@@ -36,7 +60,7 @@ export function Buscador({ elegir, equipo = [], sugerencias, cerrar, titulo }: {
   const sug = sugerencias && !b ? sugerir(equipo) : []
   return <div className="buscador">
     {titulo && <header className="entre"><h2>{titulo}</h2>{cerrar && <button className="enlace" onClick={cerrar}>Cancelar</button>}</header>}
-    <input type="search" autoFocus placeholder="Escribe un nombre" aria-label="Buscar Pokémon" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && b && todos[0]) elegir(todos[0]) }} />
+    <input type="search" autoFocus={!MOVIL.matches} placeholder="Escribe un nombre" aria-label="Buscar Pokémon" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && b && todos[0]) elegir(todos[0]) }} />
     {sug.length > 0 && <><h3>{equipo.length ? 'Los que mejor encajan con tu equipo' : 'Buenos para empezar'}</h3>
       <div className="sugeridos">{sug.map(s => <button key={s.id} className="sugerido" onClick={() => elegir(s.id)}><Poke id={s.id} tam={52} /><span><b>{nombre(s.id)}</b><span className="suave">{s.porque[0].toUpperCase() + s.porque.slice(1)}.</span></span></button>)}</div>
       <h3>Los más usados</h3></>}

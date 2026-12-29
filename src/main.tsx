@@ -1,11 +1,13 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
-import { fecha, type Guardado } from './comun.tsx'
+import { MOVIL, cerrarCapas, fecha, type Guardado } from './comun.tsx'
 import { Equipo } from './equipo.tsx'
 import { D, cargar, nuevo, type Datos, type Mon } from './motor.ts'
+import { BarraMovil, EquipoMovil } from './movil.tsx'
 import { Entrenar, Partida } from './partida.tsx'
 import { Torneos } from './torneos.tsx'
 import './estilo.css'
+import './movil.css'
 
 const CLAVE = 'equipos-champions', EJEMPLO = ['garchomp', 'charizardmegay', 'incineroar', 'rillaboom', 'sneasler', 'whimsicott']
 let aviso = ''
@@ -33,6 +35,13 @@ function App() {
   const [g, setG] = useState(leer), [ap, setAp] = useState<string>('equipo'), [fallo, setFallo] = useState(false)
   useEffect(() => { try { localStorage.setItem(CLAVE, JSON.stringify(g)); setFallo(false) } catch { setFallo(true) } }, [g])
   const dias = Math.floor((Date.now() - +new Date(D.fecha)) / 864e5)
+  const movil = useSyncExternalStore(f => { MOVIL.addEventListener('change', f); return () => MOVIL.removeEventListener('change', f) }, () => MOVIL.matches)
+  const irA = (k: string) => { cerrarCapas(); setAp(k); scrollTo(0, 0) }, normativa = `Normativa ${D.reg}. Datos del ${fecha(D.fecha)}${dias > 3 ? `, hace ${dias} días` : ''}`
+  if (movil) return <div className="movil"><main>
+    {aviso && <p className="duda" role="status">{aviso}</p>}
+    {fallo && <p className="menos" role="alert">El navegador no deja guardar. Comparte el equipo contigo para no perderlo.</p>}
+    {ap === 'equipo' ? <EquipoMovil g={g} cambiar={setG} normativa={normativa} /> : ap === 'partida' ? <Partida g={g} cambiar={setG} ir={() => irA('equipo')} /> : ap === 'torneos' ? <Torneos cambiar={setG} ir={() => irA('equipo')} /> : <Entrenar g={g} cambiar={setG} ir={() => irA('equipo')} />}
+  </main><BarraMovil l={APARTADOS} ap={ap} ir={irA} /></div>
   return <main className="pagina">
     <header className="cabecera"><h1>Pokémon Champions <span>dobles</span></h1>
       <nav>{APARTADOS.map(([k, t]) => <button key={k} aria-current={ap === k ? 'page' : undefined} onClick={() => { setAp(k); scrollTo(0, 0) }}>{t}</button>)}</nav>

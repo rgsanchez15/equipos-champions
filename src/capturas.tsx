@@ -1,6 +1,7 @@
 // Importar un equipo: desde capturas del juego o desde texto de Showdown
 import { useEffect, useRef, useState } from 'react'
 import { ZONAS, ZONAS_SP, ZONAS_ST, interpretar, tarjetas, type Caja } from './lectura.ts'
+import { MOVIL } from './comun.tsx'
 import { importar, type Mon } from './motor.ts'
 
 interface Captura { lienzo: HTMLCanvasElement; cajas: Caja[]; url: string }
@@ -76,12 +77,13 @@ function Capturas({ listo }: { listo: (eq: Mon[], dudas: string[]) => void }) {
     } catch (e) { console.error(e); setFallo('No he podido poner en marcha el lector. La primera vez necesita internet; inténtalo otra vez.') } finally { setAvance(null) }
   }
   return <div className="capturas" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); void anadir([...e.dataTransfer.files]) }}>
-    <p>En el juego, escribe el código del equipo y haz una captura de cada pestaña. Arrástralas aquí, pégalas con Ctrl+V o <button className="enlace" onClick={() => encima.current?.click()}>elígelas del ordenador</button></p>
+    {MOVIL.matches ? <><p>En el juego, escribe el código del equipo y haz una captura de cada pestaña: la de movimientos y la de estadísticas.</p><button className="boton claro" onClick={() => encima.current?.click()}>Elegir las capturas</button></>
+      : <p>En el juego, escribe el código del equipo y haz una captura de cada pestaña. Arrástralas aquí, pégalas con Ctrl+V o <button className="enlace" onClick={() => encima.current?.click()}>elígelas del ordenador</button></p>}
     <input ref={encima} type="file" accept="image/*" multiple hidden onChange={e => { void anadir([...e.target.files ?? []]); e.target.value = '' }} />
     <div className="huecos">{([['movs', 'Movimientos'], ['stats', 'Estadísticas']] as const).map(([k, t]) => <div key={k} className={c[k] ? 'puesta' : ''}>{c[k] && <img src={c[k].url} alt="" />}<span>{c[k] ? `✓ ${t}` : `Falta la de ${t.toLowerCase()}`}</span></div>)}</div>
     {fallo && <p className="menos" role="alert">{fallo}</p>}
     {avance !== null ? <p role="status">Leyendo… {Math.round(avance * 100)} %</p> : <button className="boton" disabled={!c.movs} onClick={empezar}>{c.movs && !c.stats ? 'Leer sin las estadísticas' : 'Leer equipo'}</button>}
-    <p className="suave">Las capturas se leen en tu ordenador y no se envían a ningún sitio.</p>
+    <p className="suave">Las capturas se leen en tu {MOVIL.matches ? 'teléfono' : 'ordenador'} y no se envían a ningún sitio.</p>
   </div>
 }
 
