@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build --base=./"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tesseract.js": "^7.0.0"

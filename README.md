@@ -4,9 +4,9 @@ App en español para montar equipos de dobles: qué aguantas, a quién debilitas
 
 ## Usarla (lo más fácil)
 
-Abre **https://rgsanchez15.github.io/equipos-champions/** en el navegador. No hay que instalar nada ni crear una cuenta. Los datos se actualizan solos cada día.
+Abre **https://rgsanchez15.github.io/equipos-champions/** en el navegador. No hay que instalar nada y puedes usarla sin cuenta. Los datos se actualizan solos cada día.
 
-Tus equipos y partidas se guardan solo en tu navegador: si borras los datos de navegación, se pierden. Para pasar un equipo a otra persona, usa *Más opciones* y *Copiar para compartir*; la otra persona lo pega en *Importar equipo*.
+Sin cuenta, tus equipos y partidas se guardan solo en tu navegador: si borras los datos de navegación, se pierden. Si te registras en la pantalla de entrada, los tendrás en todos tus dispositivos. Todavía no se puede recuperar una contraseña olvidada. Para pasar un equipo a otra persona, usa *Más opciones* y *Copiar para compartir*; la otra persona lo pega en *Importar equipo*.
 
 ## Tenerla en tu ordenador (Windows)
 

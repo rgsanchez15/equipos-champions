@@ -1,6 +1,7 @@
 /* Móvil, y base de tablet (tablet.css): todo cuelga de .movil, que en ordenador no existe */
-.logo-m{display:block;justify-self:center;height:24px;width:auto}
-.movil main:has(>.ficha-m)>.logo-m{display:none}
+.cima-m{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo-m{display:block;height:24px;width:auto}
+.movil main:has(>.ficha-m)>.cima-m{display:none}
 .movil{font-size:16px;-webkit-tap-highlight-color:transparent}
 .movil main{display:grid;gap:14px;max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
 .movil main>*{min-width:0}

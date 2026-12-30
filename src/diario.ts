@@ -1,5 +1,5 @@
 // Saca conclusiones de las partidas apuntadas. Solo cuenta lo que el jugador ha contestado
-import type { Jugada } from './comun.tsx'
+import type { Guardado, Jugada } from './comun.tsx'
 
 export interface Cuenta { k: string; g: number; n: number }
 /** Partidas jugadas y ganadas por cada valor que devuelve f, de más a menos jugadas */
@@ -26,4 +26,13 @@ export function tabla(l: Jugada[], nombre: (id: string) => string) {
   const c = (s = '') => `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replaceAll('"', '""')}"`, j = (ids?: string[]) => (ids ?? []).map(nombre).join(', ')
   return '\ufeff' + [['Fecha', 'Resultado', 'Equipo', 'Equipo rival', 'Mi salida', 'Mis dos de atrás', 'Salida rival', 'Sus dos de atrás', 'Mi mejor Pokémon', 'Quién me costó más', 'Qué usó el rival', 'Por qué', 'Seguí la recomendación', 'Nota'],
     ...l.map(p => [p.fecha, p.gano ? 'Ganada' : 'Perdida', p.equipo, j(p.rivales), j(p.mios?.slice(0, 2)), j(p.mios?.slice(2)), j(p.suyos?.slice(0, 2)), j(p.suyos?.slice(2)), p.mejor && nombre(p.mejor), p.peor && nombre(p.peor), p.uso?.join(', '), p.motivo, p.consejo === undefined ? '' : p.consejo ? 'Sí' : 'No', p.nota])].map(f => f.map(x => c(x || '')).join(';')).join('\r\n')
+}
+/** Junta lo de la nube con lo de este navegador sin perder nada: lo idéntico no se repite y dos versiones de un equipo quedan como dos */
+export function fundir(nube: Guardado, aqui: Guardado): Guardado {
+  const faltan = <T,>(a: T[], b: T[]) => { const ya = a.map(x => JSON.stringify(x)); return b.filter(x => { const i = ya.indexOf(JSON.stringify(x)); if (i >= 0) ya.splice(i, 1); return i < 0 }) }
+  const equipos = [...nube.equipos]
+  for (const e of faltan(nube.equipos, aqui.equipos)) equipos.push({ ...e, nombre: sinRepetir(e.nombre, equipos.map(q => q.nombre)) })
+  const tipos = { ...nube.tipos }
+  for (const [t, v] of Object.entries(aqui.tipos)) if (v[1] > (tipos[t]?.[1] ?? 0)) tipos[t] = v
+  return { ...nube, equipos, partidas: [...nube.partidas, ...faltan(nube.partidas, aqui.partidas)], racha: Math.max(nube.racha, aqui.racha), mejor: Math.max(nube.mejor, aqui.mejor), tipos }
 }

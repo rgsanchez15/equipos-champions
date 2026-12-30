@@ -21,11 +21,11 @@ export const BarraMovil = ({ l, ap, ir }: { l: readonly (readonly [string, strin
   <nav className="barra">{l.map(([k, t]) => <button key={k} aria-current={ap === k ? 'page' : undefined} onClick={() => ir(k)}><Trazo k={k} />{t}</button>)}</nav>
 
 /** Panel que sube desde abajo. Se cierra con la cruz, tocando fuera o con «atrás» */
-function Hoja({ titulo, alta, children }: { titulo: string; alta?: boolean; children: ReactNode }) {
+export function Hoja({ titulo, alta, cerrar, children }: { titulo: string; alta?: boolean; /** Solo hace falta si también se abre en ordenador */ cerrar?: () => void; children: ReactNode }) {
   const r = useRef<HTMLDialogElement>(null), abierta = useRef(0)
   useEffect(() => { if (!r.current!.open) { r.current!.showModal(); abierta.current = performance.now() } }, [])
-  return <dialog ref={r} className={`hoja ${alta ? 'alta' : ''}`} aria-label={titulo} onClose={() => volver()} onClick={e => { if (e.target === r.current && performance.now() - abierta.current > 500) volver() /* un doble toque al abrir no lo cierra */ }}>
-    <div className="hoja-dentro"><header><h2>{titulo}</h2><button className="redondo" aria-label="Cerrar" onClick={() => volver()}><Trazo k="cerrar" /></button></header><div className="hoja-cuerpo">{children}</div></div>
+  return <dialog ref={r} className={`hoja ${alta ? 'alta' : ''}`} aria-label={titulo} onClose={() => volver(cerrar)} onClick={e => { if (e.target === r.current && performance.now() - abierta.current > 500) volver(cerrar) /* un doble toque al abrir no lo cierra */ }}>
+    <div className="hoja-dentro"><header><h2>{titulo}</h2><button className="redondo" aria-label="Cerrar" onClick={() => volver(cerrar)}><Trazo k="cerrar" /></button></header><div className="hoja-cuerpo">{children}</div></div>
   </dialog>
 }
 const Opcion = ({ on, t, izq, uso, children, tocar, estilo }: { on?: boolean; t: string; izq?: ReactNode; uso?: number; children?: ReactNode; tocar: () => void; estilo?: CSSProperties }) =>

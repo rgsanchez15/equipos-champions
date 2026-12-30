@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import type { Jugada } from './comun.tsx'
-import { contar, dificiles, parecidas, salidas, sinRepetir, tabla } from './diario.ts'
+import type { Guardado, Jugada } from './comun.tsx'
+import { contar, dificiles, fundir, parecidas, salidas, sinRepetir, tabla } from './diario.ts'
 import { deducir, interpretar } from './lectura.ts'
 import * as M from './motor.ts'
 import { Generations, Pokemon } from './smogon-calc.js'
@@ -146,4 +146,14 @@ test('las partidas se cuentan bien, también las antiguas sin detalles', () => {
   assert.equal(sinRepetir('A', ['A', 'A (2)']), 'A (3)')
   const f = tabla([j(true, { nota: '=1+1;"x"' })], id => id).split('\r\n')
   assert.ok(f.length === 2 && f[1].includes('\'=1+1;""x""'))
+})
+test('juntar dos dispositivos no pierde ni repite nada', () => {
+  const j = (nota: string): Jugada => ({ fecha: '2026-12-30', gano: true, motivo: '', nota, equipo: 'A', rivales: [] }), base = { act: 0, racha: 1, mejor: 3 }
+  const nube: Guardado = { ...base, equipos: [{ nombre: 'A', p: eq }, { nombre: 'B', p: [] }], partidas: [j('x')], tipos: { fire: [1, 2] } }
+  const aqui: Guardado = { ...base, mejor: 5, equipos: [{ nombre: 'A', p: eq.slice(1) }, { nombre: 'B', p: [] }], partidas: [j('x'), j('x'), j('y')], tipos: { fire: [3, 4] } }
+  const r = fundir(nube, aqui)
+  assert.deepEqual(r.equipos.map(e => [e.nombre, e.p.length]), [['A', 6], ['B', 0], ['A (2)', 5]])
+  assert.deepEqual(r.partidas.map(p => p.nota), ['x', 'x', 'y'])
+  assert.deepEqual([r.mejor, r.tipos.fire], [5, [3, 4]])
+  assert.deepEqual(fundir(nube, nube), nube)
 })

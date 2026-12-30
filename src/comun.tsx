@@ -8,6 +8,7 @@ export interface Jugada { fecha: string; gano: boolean; motivo: string; nota: st
   /** Opcionales: lo que el jugador quiso contestar. En mios y suyos, los dos primeros son la salida */
   mios?: string[]; suyos?: string[]; mejor?: string; peor?: string; uso?: string[]; consejo?: boolean }
 export interface Guardado { equipos: Equipo[]; act: number; partidas: Jugada[]; racha: number; mejor: number; tipos: Record<string, [number, number]> }
+export const CLAVE = 'equipos-champions'
 export type Cambiar = (f: (g: Guardado) => Guardado) => void
 export const anadirEquipo = (nombre: string, p: Mon[]) => (g: Guardado): Guardado => ({ ...g, equipos: [...g.equipos, { nombre: sinRepetir(nombre, [...g.equipos.map(q => q.nombre), ...g.partidas.map(q => q.equipo)]), p }], act: g.equipos.length })
 export const renombrarEquipo = (nombre: string) => (g: Guardado): Guardado => { const v = g.equipos[g.act].nombre, n = sinRepetir(nombre, [...g.equipos.map(q => q.nombre), ...g.partidas.map(q => q.equipo)]); return { ...g, equipos: g.equipos.map((q, i) => i === g.act ? { ...q, nombre: n } : q), partidas: g.partidas.map(q => q.equipo === v ? { ...q, equipo: n } : q) } }
