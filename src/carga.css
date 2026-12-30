@@ -1,0 +1,22 @@
+.carga{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.carga svg{width:min(210px,52vw);overflow:visible}
+.carga img{width:min(140px,36vw)}
+.carga svg *{transform-box:fill-box;transform-origin:center}
+.c-aparato{animation:c-flota 2.4s ease-in-out infinite}
+.c-sombra{fill:#0006;animation:c-sombra 2.4s ease-in-out infinite}
+.c-lente{animation:c-lente 1.2s ease-in-out infinite}
+.c-luces circle{animation:c-luz 1.2s ease-in-out infinite}
+.c-luces circle:nth-child(2){animation-delay:.2s}
+.c-luces circle:nth-child(3){animation-delay:.4s}
+.c-mofletes{animation:c-moflete 2.4s ease-in-out infinite}
+/* a media vuelta abre los ojos */
+.c-dormido{animation:c-dormido 2.4s infinite}
+.c-despierto{opacity:0;animation:c-despierto 2.4s infinite}
+@keyframes c-flota{0%,100%{transform:translateY(8px) rotate(-2.5deg)}50%{transform:translateY(-22px) rotate(2.5deg)}}
+@keyframes c-sombra{0%,100%{transform:scale(1)}50%{transform:scale(.7);opacity:.5}}
+@keyframes c-lente{50%{transform:scale(1.14)}}
+@keyframes c-luz{0%,100%{opacity:.3}40%{opacity:1;transform:scale(1.35)}}
+@keyframes c-moflete{0%,100%{opacity:.55}50%{opacity:1;transform:scale(1.15)}}
+@keyframes c-dormido{0%,42%,72%,100%{opacity:1}45%,69%{opacity:0}}
+@keyframes c-despierto{0%,42%,72%,100%{opacity:0;transform:scaleY(.1)}46%,57%,63%,68%{opacity:1;transform:scaleY(1)}60%{opacity:1;transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.carga *{animation:none!important}}

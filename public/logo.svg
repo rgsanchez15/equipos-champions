@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -26 748 160" role="img" aria-label="MansoDex">
+<defs>
+<path id="manso" d="M0 100V0L35 55 70 0V100M154 40V100M154 69C154 51 143 39 129 39S104 51 104 69 115 100 129 100 154 87 154 69M188 100V40M188 63C188 32 238 32 238 63V100M318 47C308 35 275 35 276 53C277 70 319 66 319 84C319 103 284 104 273 92M405 69C405 51 393 39 379 39S353 51 353 69 365 100 379 100 405 87 405 69Z"/>
+<path id="dex" d="M442 0V100H462C524 100 524 0 462 0ZM542 69H590C590 29 540 29 540 69C540 104 574 108 589 92M624 40L674 100M674 40L624 100"/>
+</defs>
+<g transform="translate(12 0) skewX(-8)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#4a86d8" stroke-width="30" transform="translate(5 9)"><use href="#manso"/></g>
+<g stroke="#c8404f" stroke-width="30" transform="translate(5 9)"><use href="#dex"/></g>
+<g stroke="#10203a" stroke-width="32"><use href="#manso"/><use href="#dex"/></g>
+<use href="#manso" stroke="#f0f3fb" stroke-width="20"/>
+<use href="#dex" stroke="#f6cb52" stroke-width="20"/>
+</g>
+</svg>
