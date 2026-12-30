@@ -41,6 +41,7 @@ function App() {
   const tactil = usarPantalla(TACTIL), tablet = !usarPantalla(MOVIL) && tactil
   const irA = (k: string) => { cerrarCapas(); setAp(k); scrollTo(0, 0) }, normativa = `Normativa ${D.reg}. Datos del ${fecha(D.fecha)}${dias > 3 ? `, hace ${dias} días` : ''}`
   if (tactil) return <div className={tablet ? 'movil tablet' : 'movil'}><main>
+    <img className="logo-m" src={LOGO} alt="MansoDex" />
     {aviso && <p className="duda" role="status">{aviso}</p>}
     {fallo && <p className="menos" role="alert">El navegador no deja guardar. Comparte el equipo contigo para no perderlo.</p>}
     {ap === 'equipo' ? <EquipoMovil g={g} cambiar={setG} normativa={normativa} tablet={tablet} /> : ap === 'partida' ? <Partida g={g} cambiar={setG} ir={() => irA('equipo')} /> : ap === 'torneos' ? <Torneos cambiar={setG} ir={() => irA('equipo')} /> : <Entrenar g={g} cambiar={setG} ir={() => irA('equipo')} />}
