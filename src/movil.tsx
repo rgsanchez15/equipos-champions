@@ -22,9 +22,9 @@ export const BarraMovil = ({ l, ap, ir }: { l: readonly (readonly [string, strin
 
 /** Panel que sube desde abajo. Se cierra con la cruz, tocando fuera o con «atrás» */
 function Hoja({ titulo, alta, children }: { titulo: string; alta?: boolean; children: ReactNode }) {
-  const r = useRef<HTMLDialogElement>(null)
-  useEffect(() => { if (!r.current!.open) r.current!.showModal() }, [])
-  return <dialog ref={r} className={`hoja ${alta ? 'alta' : ''}`} aria-label={titulo} onClose={() => volver()} onClick={e => { if (e.target === r.current) volver() }}>
+  const r = useRef<HTMLDialogElement>(null), abierta = useRef(0)
+  useEffect(() => { if (!r.current!.open) { r.current!.showModal(); abierta.current = performance.now() } }, [])
+  return <dialog ref={r} className={`hoja ${alta ? 'alta' : ''}`} aria-label={titulo} onClose={() => volver()} onClick={e => { if (e.target === r.current && performance.now() - abierta.current > 500) volver() /* un doble toque al abrir no lo cierra */ }}>
     <div className="hoja-dentro"><header><h2>{titulo}</h2><button className="redondo" aria-label="Cerrar" onClick={() => volver()}><Trazo k="cerrar" /></button></header><div className="hoja-cuerpo">{children}</div></div>
   </dialog>
 }
