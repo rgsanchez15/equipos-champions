@@ -1,5 +1,5 @@
-.carga{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
-.carga svg{width:min(210px,52vw);overflow:visible}
+.carga{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.carga svg{width:72px;overflow:visible}
 .carga img{width:min(140px,36vw)}
 .carga svg *{transform-box:fill-box;transform-origin:center}
 .c-aparato{animation:c-flota 2.4s ease-in-out infinite}
